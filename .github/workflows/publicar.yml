@@ -1,0 +1,45 @@
+# Arma ENOCH cada vez que se sube un cambio a «main»
+# y deja el resultado en la rama «publicar», que Hostinger pone en línea en enoch.johansero.com.
+name: Armar y publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: true
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Armar la app
+        run: npm run build
+
+      - name: Publicar en la rama «publicar»
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: publicar
+          publish_dir: ./dist
+          enable_jekyll: true
+          user_name: 'Armado automático'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+          full_commit_message: 'Publicar: ${{ github.event.head_commit.message }}'

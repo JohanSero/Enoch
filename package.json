@@ -1,0 +1,29 @@
+{
+  "name": "enoch-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ENOCH web: renombra, une, comprime y convierte archivos en el navegador. Creado por Johan Serø.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "imagenes": "node scripts/imagenes-marca.mjs",
+    "probar": "vite build && vite preview --config vite.csp.config.js"
+  },
+  "dependencies": {
+    "@jsquash/avif": "^2.1.1",
+    "@tesseract.js-data/spa": "^1.0.0",
+    "heic2any": "^0.0.4",
+    "jszip": "^3.10.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0",
+    "utif2": "^4.1.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "vite": "^8.4.1",
+    "vite-plugin-static-copy": "^4.1.1"
+  }
+}

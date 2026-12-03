@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENOCH · Renombra, une, comprime y convierte archivos</title>
+  <meta name="description" content="Renombra muchos archivos a la vez (lee el nombre dentro de diplomas PDF), une PDF e imágenes, comprime PDF y convierte imágenes. Gratis y privado: tus archivos nunca salen de tu dispositivo.">
+  <meta name="theme-color" content="#f4f6fa">
+  <meta property="og:title" content="ENOCH · Creado por Johan Serø">
+  <meta property="og:description" content="Renombra, une, comprime y convierte archivos en tu navegador. Tus archivos nunca salen de tu dispositivo.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://enoch.johansero.com/">
+  <meta property="og:image" content="https://enoch.johansero.com/compartir.png">
+  <link rel="canonical" href="https://enoch.johansero.com/">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <link rel="preload" href="fuentes/Poppins-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fuentes/Poppins-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <script>
+    // Tema guardado antes de pintar (evita el destello)
+    try { var t = localStorage.getItem("enoch-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    // La animación de inicio se ve una vez por sesión: se oculta la interfaz desde antes de pintar
+    try { if (sessionStorage.getItem("enoch-intro") !== "1" && !/[?&]intro=0/.test(location.search)) document.documentElement.classList.add("con-intro"); } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="cabecera">
+    <a class="logo" href="#renombrar" aria-label="ENOCH, inicio">
+      <span class="logo-icono" data-icono></span>
+      <span class="logo-textos">
+        <span class="logo-nombre">ENOCH</span>
+        <span class="logo-lema">RENOMBRA · UNE · COMPRIME · CONVIERTE</span>
+      </span>
+    </a>
+    <nav class="pestanas" aria-label="Secciones">
+      <a href="#renombrar" data-seccion="renombrar">Renombrar</a>
+      <a href="#unir" data-seccion="unir">Unir</a>
+      <a href="#comprimir" data-seccion="comprimir">Comprimir</a>
+      <a href="#convertir" data-seccion="convertir">Convertir</a>
+    </nav>
+    <button class="boton fantasma tema" type="button" data-tema aria-label="Cambiar tema"></button>
+  </header>
+
+  <main id="app"></main>
+
+  <footer class="pie">
+    <span class="privado">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tus archivos se procesan en tu dispositivo. Nunca se suben a internet.
+    </span>
+    <a class="firma" href="https://johansero.com" target="_blank" rel="noopener">Creado por <b>Johan Ser<i>ø</i></b> · Marketer &amp; AI Builder</a>
+  </footer>
+
+  <div class="avisos" aria-live="polite"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
