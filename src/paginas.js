@@ -8,7 +8,7 @@ import { archivosCargados } from "./renombrar.js";
 let sigId = 1;
 
 // ------------------------------------------------ lista de archivos reutilizable
-function crearLista({ caja, permitidos, vacio, ordenable, alCambiar: avisar, rechazo }) {
+export function crearLista({ caja, permitidos, vacio, ordenable, alCambiar: avisar, rechazo }) {
   let items = [], creada = false;
   // No se avisa durante el primer pintado: la sección todavía está armando sus controles
   const alCambiar = () => creada && avisar();
@@ -92,12 +92,12 @@ function crearLista({ caja, permitidos, vacio, ordenable, alCambiar: avisar, rec
   return api;
 }
 
-function niveles(nombre, opciones, elegido) {
+export function niveles(nombre, opciones, elegido) {
   return `<div class="niveles">${opciones.map(([v, t, d]) =>
     `<label class="nivel"><input type="radio" name="${nombre}" value="${v}" ${v === elegido ? "checked" : ""}><strong>${t}</strong><span>${d}</span></label>`).join("")}</div>`;
 }
 
-function estructura({ titulo, sub, botonAgregar, aviso: avisoHtml = "", opciones, primario, extraAcciones = "" }) {
+export function estructura({ titulo, sub, botonAgregar, aviso: avisoHtml = "", opciones, primario, extraAcciones = "" }) {
   return el(`<section class="seccion">
     <div class="seccion-cabeza">
       <div><h1>${titulo}</h1><p>${sub}</p></div>
@@ -119,7 +119,7 @@ function estructura({ titulo, sub, botonAgregar, aviso: avisoHtml = "", opciones
   </section>`);
 }
 
-function progreso(raiz, p) {
+export function progreso(raiz, p) {
   const b = $("[data-progreso]", raiz);
   b.hidden = p === null;
   $("div", b).style.width = `${(p || 0) * 100}%`;

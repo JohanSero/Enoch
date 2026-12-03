@@ -1,15 +1,22 @@
 import "./estilos.css";
 import "./intro.css";
+import "./modulos.css";
 import { $, $$, ICONOS } from "./util.js";
 import { iconoEnoch } from "./marca.js";
 import { montarInicio, animarInicio } from "./inicio.js";
 import { montar as montarRenombrar } from "./renombrar.js";
 import { montarUnir, montarComprimir, montarConvertir } from "./paginas.js";
+import { montarDividir } from "./dividir.js";
+import { montarEditar } from "./editar.js";
+import { montarProteger } from "./proteger.js";
+import { montarMarkdown } from "./markdown.js";
 
-const SECCIONES = { inicio: montarInicio, renombrar: montarRenombrar, unir: montarUnir, comprimir: montarComprimir, convertir: montarConvertir };
+const SECCIONES = { inicio: montarInicio, renombrar: montarRenombrar, unir: montarUnir, comprimir: montarComprimir, convertir: montarConvertir,
+  dividir: montarDividir, editar: montarEditar, proteger: montarProteger, markdown: montarMarkdown };
 const TITULOS = {
   inicio: "Renombra, une, comprime y convierte archivos",
   renombrar: "Renombrar", unir: "Unir PDF", comprimir: "Comprimir PDF", convertir: "Convertir imágenes",
+  dividir: "Dividir PDF", editar: "Editar PDF", proteger: "Bloquear o desbloquear PDF", markdown: "PDF a Markdown",
 };
 
 $$("[data-icono]").forEach((n) => (n.innerHTML = iconoEnoch()));

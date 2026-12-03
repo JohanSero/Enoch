@@ -20,6 +20,8 @@ export async function abrirPdf(datos) {
     wasmUrl: BASE + "pdfjs/wasm/",
     iccUrl: BASE + "pdfjs/iccs/",
     isEvalSupported: false,
+    // Conserva el nombre real de cada fuente (negrita, Times, Courier…) para «Cambiar texto» y Markdown
+    fontExtraProperties: true,
   });
   const doc = await tarea.promise;
   doc.cerrar = () => tarea.destroy();
@@ -214,6 +216,21 @@ async function leerOcr(lienzo) {
         });
       }
   return segs;
+}
+
+// Texto de una página escaneada, por párrafos (para «PDF a Markdown»)
+export async function ocrParrafos(lienzo, alAvanzar) {
+  const w = await motorOcr(alAvanzar);
+  const { data } = await w.recognize(lienzo, {}, { blocks: true, text: true });
+  const parrafos = [];
+  for (const b of data.blocks || [])
+    for (const p of b.paragraphs || []) {
+      const lineas = (p.lines || [])
+        .map((l) => (l.words || []).filter((x) => x.text?.trim() && x.confidence > 30).map((x) => x.text).join(" ").trim())
+        .filter(Boolean);
+      if (lineas.length) parrafos.push(lineas);
+    }
+  return parrafos;
 }
 
 export const LEIBLES = ["pdf", "png", "jpg", "jpeg", "bmp", "webp", "gif"];

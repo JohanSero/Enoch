@@ -13,7 +13,7 @@ export const NIVELES = {
 
 export class ErrorProtegido extends Error {}
 
-async function cargar(bytes) {
+export async function cargar(bytes) {
   try {
     return await PDFDocument.load(bytes, { updateMetadata: false });
   } catch (e) {

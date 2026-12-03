@@ -22,6 +22,8 @@ export default defineConfig({
         plano("node_modules/pdfjs-dist/standard_fonts/*", "pdfjs/standard_fonts"),
         plano("node_modules/pdfjs-dist/wasm/*", "pdfjs/wasm"),
         plano("node_modules/pdfjs-dist/iccs/*", "pdfjs/iccs"),
+        // qpdf (bloquear y desbloquear PDF)
+        plano("node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm", "qpdf"),
       ],
     }),
   ],

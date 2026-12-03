@@ -1,5 +1,5 @@
 /* Pantalla de inicio de ENOCH: el ícono aparece con rebote y sus flechas entran desde lados opuestos,
-   luego el nombre, el lema y la pregunta «¿Qué quieres hacer?» con los cuatro módulos.
+   luego el nombre, el lema y la pregunta «¿Qué quieres hacer?» con los módulos.
    --k escala los tiempos: 1 la primera vez, más corto al volver al inicio. */
 
 /* En el inicio la cabecera solo deja el botón de tema: los módulos están en la pantalla */
@@ -24,7 +24,7 @@ html.en-inicio .cabecera { border-bottom-color: transparent; }
 .inicio-lema { margin: 12px 0 0; font-size: 19px; font-weight: 500; color: var(--tinta); }
 .inicio-tipos { margin: 6px 0 0; font: 500 13px/1.4 var(--mono); letter-spacing: .04em; color: var(--acento); }
 
-.inicio-pregunta { margin: 44px 0 20px; font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+.inicio-pregunta { margin: 40px 0 20px; font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
 
 .inicio-modulos {
   width: 100%; display: grid; gap: 16px;
@@ -32,7 +32,7 @@ html.en-inicio .cabecera { border-bottom-color: transparent; }
 }
 .modulo {
   position: relative; display: grid; align-content: start; justify-items: start; gap: 8px; text-align: left;
-  padding: 22px 22px 46px; border-radius: var(--radio); text-decoration: none; color: inherit;
+  padding: 20px 20px 42px; border-radius: var(--radio); text-decoration: none; color: inherit;
   background: var(--tarjeta); border: 1px solid var(--linea); box-shadow: var(--sombra);
   transition: transform .25s var(--curva), box-shadow .25s var(--curva), border-color .25s;
 }
@@ -42,8 +42,8 @@ html.en-inicio .cabecera { border-bottom-color: transparent; }
   color: var(--acento); background: var(--acento-suave); border: 1px solid var(--acento-linea);
 }
 .modulo-icono svg { width: 24px; height: 24px; }
-.modulo strong { font-size: 19px; font-weight: 600; }
-.modulo-texto { font-size: 14px; line-height: 1.5; color: var(--suave); }
+.modulo strong { font-size: 18px; font-weight: 600; }
+.modulo-texto { font-size: 13.5px; line-height: 1.5; color: var(--suave); }
 .modulo-ir {
   position: absolute; right: 20px; bottom: 16px; font-size: 20px; color: var(--acento);
   transition: transform .25s var(--curva);
@@ -65,8 +65,8 @@ html.en-inicio .cabecera { border-bottom-color: transparent; }
 .inicio.animando .inicio-lema { animation: inicio-sube .7s var(--curva) calc(var(--k) * .72s) both; }
 .inicio.animando .inicio-tipos { animation: inicio-sube .7s var(--curva) calc(var(--k) * .86s) both; }
 .inicio.animando .inicio-pregunta { animation: inicio-sube .7s var(--curva) calc(var(--k) * 1.25s) both; }
-.inicio.animando .modulo { animation: inicio-tarjeta .7s var(--curva) calc(var(--k) * (1.5s + var(--i) * .1s)) both; }
-.inicio.animando .inicio-privado { animation: inicio-aparece .8s ease-out calc(var(--k) * 2s) both; }
+.inicio.animando .modulo { animation: inicio-tarjeta .7s var(--curva) calc(var(--k) * (1.5s + var(--i) * .07s)) both; }
+.inicio.animando .inicio-privado { animation: inicio-aparece .8s ease-out calc(var(--k) * 2.2s) both; }
 
 @keyframes flecha-der { from { transform: translateX(-84px); } }
 @keyframes flecha-izq { from { transform: translateX(84px); } }

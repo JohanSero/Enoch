@@ -1,5 +1,5 @@
 // Pantalla de inicio: presenta a ENOCH con una animación sencilla, pregunta «¿Qué quieres hacer?»
-// y muestra los cuatro módulos. Al elegir uno se entra a su sección (#renombrar, #unir…).
+// y muestra los módulos. Al elegir uno se entra a su sección (#renombrar, #unir…).
 import { el } from "./util.js";
 import { iconoEnoch } from "./marca.js";
 
@@ -25,6 +25,26 @@ export const MODULOS = [
     id: "convertir", titulo: "Convertir",
     texto: "Pasa imágenes entre JPG, PNG, WebP y AVIF. También lee fotos HEIC de iPhone.",
     icono: trazo("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"),
+  },
+  {
+    id: "dividir", titulo: "Dividir",
+    texto: "Separa un PDF en varios: por rangos, cada cierto número de páginas o sacando solo las que elijas.",
+    icono: trazo("M7 3h6l4 4v5M7 3v18h5M13 3v4h4M15 15l3 3-3 3M21 18h-6"),
+  },
+  {
+    id: "editar", titulo: "Editar",
+    texto: "Gira, ordena y borra páginas. Escribe, firma, pon la fecha, tapa o resalta encima del PDF.",
+    icono: trazo("M3 17c3-1 4-9 7-9 2 0-1 8 1 8s2-4 4-4 1 3 3 3 2-1 3-1M3 21h18"),
+  },
+  {
+    id: "proteger", titulo: "Proteger",
+    texto: "Ponle contraseña a un PDF o quítasela a uno del que conoces la clave.",
+    icono: trazo("M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2"),
+  },
+  {
+    id: "markdown", titulo: "PDF a Markdown",
+    texto: "Saca el texto de tus PDF con títulos, listas y párrafos, listo para notas o para la IA.",
+    icono: trazo("M3 6h18v12H3zM6 15V9l2.5 3L11 9v6M16 9v6M14 13l2 2 2-2"),
   },
 ];
 

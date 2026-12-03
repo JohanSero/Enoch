@@ -1,6 +1,6 @@
 # ENOCH web · enoch.johansero.com
 
-Renombra, une, comprime y convierte archivos **en el navegador**: los archivos nunca salen del dispositivo.
+Renombra, une, divide, edita, comprime, protege y convierte archivos **en el navegador**: los archivos nunca salen del dispositivo.
 Creado por Johan Serø.
 
 | Sección | Qué hace |
@@ -9,6 +9,10 @@ Creado por Johan Serø.
 | **Unir** | Une PDF e imágenes (JPG, PNG, WebP, HEIC, TIF, GIF…) en un solo PDF, con compresión opcional. |
 | **Comprimir** | Reduce el peso de los PDF: quita datos ocultos (p. ej. la copia del .ai que deja Illustrator) y, en Media/Alta, recomprime las imágenes. |
 | **Convertir** | Imágenes entre JPG, PNG, WebP y AVIF (lee también HEIC de iPhone, TIF, GIF, BMP y SVG), con calidad y tamaño máximo. |
+| **Dividir** | Separa un PDF: cada página aparte, cada N páginas, por rangos («1-3, 5, 8-») o extrayendo las páginas marcadas en las miniaturas. |
+| **Editar** | Organiza páginas (girar, duplicar, borrar, reordenar) y escribe, firma, pone fecha e imágenes, tapa o resalta sobre ellas. «Cambiar texto» (experimental) tapa una línea con el color del fondo y escribe encima con una letra parecida. Opción para borrar de verdad lo tapado (la página se vuelve imagen). |
+| **Proteger** | Pone contraseña (AES-256) y limita imprimir, copiar o modificar, o quita la protección de un PDF cuya contraseña se conoce (qpdf en WebAssembly). No adivina contraseñas. |
+| **PDF a Markdown** | Extrae el texto con títulos, listas, párrafos y negritas; quita encabezados y números de página repetidos; usa OCR en páginas escaneadas. |
 
 ## Trabajar en local
 
@@ -41,7 +45,7 @@ Igual que johansero.com:
 ## Notas técnicas
 
 - **Sin servidor y sin servicios de terceros.**
-  - pdf.js, Tesseract (OCR + idioma español), el codificador AVIF y las fuentes se sirven desde el propio subdominio.
+  - pdf.js, Tesseract (OCR + idioma español), qpdf, el codificador AVIF y las fuentes se sirven desde el propio subdominio.
   - La CSP solo permite conexiones a `'self'`.
 - **Memoria del navegador (`localStorage`):**
   - Las letras que el usuario enseña con «Corregir letras» se guardan en `enoch-letras`.
