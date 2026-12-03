@@ -20,13 +20,30 @@ function preferencias() {
 export function montar(contenedor) {
   raiz = el(`<section class="seccion">
     <div class="seccion-cabeza">
-      <div><h1>Renombrar archivos</h1><p>Cambia muchos nombres a la vez o deja que ENOCH los lea del PDF.</p></div>
+      <div><h1>Renombrar archivos</h1><p>Cambia muchos nombres a la vez, a mano o con «Detectar nombres».</p></div>
       <div class="acciones">
         <label class="boton">${ICONOS.mas} Agregar<input type="file" multiple hidden data-agregar></label>
-        <button class="boton acento" data-sugerir>${ICONOS.chispa} Sugerir nombre</button>
+        <button class="boton acento" data-sugerir>${ICONOS.chispa} Detectar nombres</button>
         <button class="boton fantasma" data-quitar>Quitar</button>
         <button class="boton fantasma" data-limpiar>Limpiar</button>
       </div>
+    </div>
+    <div class="tarjeta guia" data-guia>
+      <div class="guia-cabeza">
+        <span class="guia-icono">${ICONOS.chispa}</span>
+        <div>
+          <h2>¿Qué es «Detectar nombres»?</h2>
+          <p>Una función pensada para <b>diplomas, certificados y constancias</b>: muchos PDF con el mismo diseño, cada uno hecho para una persona distinta. ENOCH busca el nombre de la persona dentro de cada documento y lo usa como nombre del archivo.</p>
+        </div>
+        <button class="boton fantasma chico" data-cerrar-guia>Entendido</button>
+      </div>
+      <ol class="guia-pasos">
+        <li><b>Agrega los PDF</b> (o fotos de los documentos) y presiona «Detectar nombres».</li>
+        <li><b>ENOCH lee cada documento</b> (texto, escaneo o letra cursiva) y busca el nombre destacado, el que suele ir después de «Otorga a», «Confiere a» o «Certifica que».</li>
+        <li><b>Revisa la lista</b>: en verde lo que encontró con seguridad, en ámbar lo que debes revisar. Con la flecha ▾ eliges otra opción y ENOCH la aplica a los documentos del mismo diseño.</li>
+        <li><b>Descarga</b> todos los archivos con su nombre nuevo en un ZIP.</li>
+      </ol>
+      <p class="guia-nota">${ICONOS.alerta}<span><b>No sirve para cualquier PDF.</b> En facturas, contratos o documentos sin un nombre destacado no va a encontrar lo que buscas: en esos casos escribe los nombres a mano o pega una columna de Excel con Ctrl+V. Todo pasa en tu navegador; tus archivos no se suben a internet.</span></p>
     </div>
     <div class="tarjeta caja" data-caja></div>
     <div class="tarjeta barra-final">
@@ -40,6 +57,13 @@ export function montar(contenedor) {
 
   $("[data-agregar]", raiz).addEventListener("change", (e) => { agregar([...e.target.files]); e.target.value = ""; });
   $("[data-sugerir]", raiz).addEventListener("click", sugerir);
+  // La guía se muestra hasta que la persona la cierra; «¿Cómo funciona?» en el diálogo la vuelve a abrir
+  const guia = $("[data-guia]", raiz);
+  try { guia.hidden = localStorage.getItem("enoch-guia-detectar") === "vista"; } catch {}
+  $("[data-cerrar-guia]", raiz).addEventListener("click", () => {
+    guia.hidden = true;
+    try { localStorage.setItem("enoch-guia-detectar", "vista"); } catch {}
+  });
   $("[data-quitar]", raiz).addEventListener("click", () => {
     const sel = filas.filter((f) => f.sel);
     if (!sel.length) return aviso("Marca primero los archivos que quieres quitar.");
@@ -164,7 +188,7 @@ function resumen() {
   const n = filas.length, cambios = filas.filter((f) => f.nuevo.trim() !== f.base).length;
   $("[data-resumen]", raiz).textContent = n ? `${n} archivo${n === 1 ? "" : "s"} · ${cambios} con nombre nuevo` : "Sin archivos cargados";
   $("[data-pista]", raiz).textContent = n
-    ? "✦ Sugerir nombre lo lee dentro de cada PDF  ·  Clic en el nombre nuevo para editar  ·  Ctrl+V pega una columna de Excel"
+    ? "✦ Detectar nombres lo lee dentro de cada diploma o certificado  ·  Clic en el nombre nuevo para editar  ·  Ctrl+V pega una columna de Excel"
     : "Agrega archivos para empezar";
   $("[data-descargar]", raiz).disabled = !cambios || !!leyendo;
 }
@@ -349,8 +373,8 @@ function aplicarResultados(listos, pref) {
       f.estado = { texto: "Faltan letras ▾", tipo: "alerta", info: "Hay letras que todavía no conozco (_): usa ▾ › «Corregir letras de este nombre»." };
     } else if (r.deDibujo) f.estado = { texto: "✦ Leído del diploma", tipo: "ok", info: info + "\nLeído letra por letra desde el dibujo del PDF." };
     else if (r.deRegla) { recordados++; f.estado = { texto: "✦ Formato recordado", tipo: "info", info }; }
-    else if (r.deCapa) f.estado = { texto: r.seguro ? "✦ Sugerido (capa)" : "✦ Revisar (capa)", tipo: r.seguro ? "ok" : "alerta", info: info + "\nTomado del nombre de la capa de Illustrator que se ve en este PDF." };
-    else if (r.seguro) f.estado = { texto: "✦ Sugerido", tipo: "ok", info };
+    else if (r.deCapa) f.estado = { texto: r.seguro ? "✦ Detectado (capa)" : "✦ Revisar (capa)", tipo: r.seguro ? "ok" : "alerta", info: info + "\nTomado del nombre de la capa de Illustrator que se ve en este PDF." };
+    else if (r.seguro) f.estado = { texto: "✦ Detectado", tipo: "ok", info };
     else { revisar++; f.estado = { texto: d.ocr ? "✦ Revisar (OCR) ▾" : "✦ Revisar ▾", tipo: "alerta", info }; }
   });
   evitarRepetidos();
@@ -398,17 +422,21 @@ async function corregirLetras(f, linea) {
   aviso(`Aprendí las letras de «${texto}». Revisé de nuevo los ${conDibujo.length} documentos con nombres dibujados.`);
 }
 
-// ------------------------------------------------ Sugerir nombre
+// ------------------------------------------------ Detectar nombres
 async function sugerir() {
-  if (!filas.length) return aviso("Primero agrega los PDF de los diplomas.");
+  if (!filas.length) {
+    $("[data-guia]", raiz).hidden = false;
+    return aviso("Primero agrega los PDF de los diplomas, certificados o constancias.");
+  }
   if (leyendo) return;
   const pref = preferencias();
   const seleccionados = filas.filter((f) => f.sel).length;
   const reglas = cargarReglas();
   const ok = await dialogo({
-    titulo: "Sugerir nombre desde el documento",
-    texto: "Leo cada PDF, encuentro el nombre de la persona y lo pongo en «Nuevo nombre». Puedes corregirlo antes de descargar.",
+    titulo: "Detectar nombres",
+    texto: "Leo cada documento, encuentro el nombre de la persona y lo pongo en «Nuevo nombre». Funciona con diplomas, certificados y constancias; puedes corregir cualquier nombre antes de descargar.",
     html: `
+      <button type="button" class="enlace" data-como>¿Cómo funciona?</button>
       <div class="opciones-radio">
         <label><input type="radio" name="alcance" value="todos" ${seleccionados ? "" : "checked"}> Todos los archivos de la lista (${filas.length})</label>
         <label><input type="radio" name="alcance" value="sel" ${seleccionados ? "checked" : "disabled"}> Solo los seleccionados (${seleccionados})</label>
@@ -423,8 +451,14 @@ async function sugerir() {
       </div>
       <div class="vista-previa" data-vista></div>
       ${reglas.length ? `<button type="button" class="boton fantasma chico" data-olvidar>Olvidar formatos aprendidos (${reglas.length})</button>` : ""}`,
-    botones: [{ texto: "Cancelar", valor: false, tipo: "fantasma" }, { texto: "Sugerir nombres", valor: true, tipo: "primario" }],
+    botones: [{ texto: "Cancelar", valor: false, tipo: "fantasma" }, { texto: "Detectar nombres", valor: true, tipo: "primario" }],
     alAbrir: (d) => {
+      $("[data-como]", d).addEventListener("click", () => {
+        d.close();
+        const guia = $("[data-guia]", raiz);
+        guia.hidden = false;
+        guia.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       const actualizar = () => {
         pref.patron = $("#patron", d).value;
         pref.modo = Number($("input[name=modo]:checked", d).value);
@@ -447,7 +481,7 @@ async function sugerir() {
 
   const objetivo = (pref.alcance === "sel" ? filas.filter((f) => f.sel) : filas);
   const legibles = objetivo.filter((f) => LEIBLES.includes(extension(f.archivo.name)));
-  if (!legibles.length) return aviso("La sugerencia funciona con archivos PDF e imágenes (JPG, PNG…).");
+  if (!legibles.length) return aviso("«Detectar nombres» funciona con archivos PDF e imágenes (JPG, PNG…).");
 
   leyendo = { detener: false };
   const barra = $("[data-progreso]", raiz), detener = $("[data-detener]", raiz);
@@ -483,8 +517,9 @@ async function sugerir() {
   if (recordados) msg += ` ${recordados} con un formato que ya me habías enseñado.`;
   if (revisar) msg += ` Revisa los ${revisar} marcados en ámbar.`;
   if (faltan) msg += ` En ${faltan} el nombre está dibujado con letras que todavía no conozco: usa ▾ › «Corregir letras de este nombre» y las aprenderé.`;
+  if (encontrados < legibles.length) msg += " Recuerda: esta función está hecha para diplomas, certificados y constancias. En otros documentos escribe el nombre a mano.";
   await dialogo({
-    titulo: "Sugerir nombre",
+    titulo: "Detectar nombres",
     texto: msg,
     html: `<p>Si un nombre no es el correcto, haz clic en la flecha ▾ junto al «Nuevo nombre» para ver las otras opciones encontradas en ese documento. Al elegir una, puedo aplicar la misma elección a los documentos que tengan el mismo formato.</p><p>Cuando todo esté bien, presiona «Descargar renombrados».</p>`,
   });

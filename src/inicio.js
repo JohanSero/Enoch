@@ -8,7 +8,7 @@ const trazo = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"
 export const MODULOS = [
   {
     id: "renombrar", titulo: "Renombrar",
-    texto: "Cambia el nombre de muchos archivos a la vez. Lee el nombre dentro de diplomas y certificados PDF.",
+    texto: "Cambia el nombre de muchos archivos a la vez. Detecta el nombre de la persona en diplomas y certificados PDF.",
     icono: trazo("M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4"),
   },
   {

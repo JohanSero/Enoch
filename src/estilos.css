@@ -415,3 +415,46 @@ html.entrada body > footer { animation: entra .8s var(--curva) .3s both; }
   .pestanas a { flex: 1; text-align: center; }
   html.en-inicio .cabecera .pestanas { display: none; }
 }
+
+/* ------------------------------------------------ guía de «Detectar nombres» */
+.guia { padding: 20px 22px; display: grid; gap: 16px; border-color: var(--acento-linea); }
+.guia[hidden] { display: none; }
+.guia-cabeza { display: flex; gap: 14px; align-items: flex-start; }
+.guia-cabeza > div { flex: 1; }
+.guia-cabeza h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.guia-cabeza p { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: var(--suave); }
+.guia-cabeza p b { color: var(--tinta); font-weight: 600; }
+.guia-icono {
+  width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px;
+  color: var(--acento); background: var(--acento-suave); border: 1px solid var(--acento-linea);
+}
+.guia-icono svg { width: 20px; height: 20px; }
+.guia-pasos {
+  margin: 0; padding: 0; list-style: none; counter-reset: paso;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.guia-pasos li {
+  counter-increment: paso; position: relative; padding: 14px 14px 14px 48px; border-radius: 14px;
+  background: var(--elevado); border: 1px solid var(--linea); font-size: 13px; line-height: 1.5; color: var(--suave);
+}
+.guia-pasos li b { color: var(--tinta); font-weight: 600; }
+.guia-pasos li::before {
+  content: counter(paso); position: absolute; left: 14px; top: 13px; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--primario-texto); background: var(--primario);
+}
+.guia-nota {
+  margin: 0; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px;
+  background: var(--alerta-suave); color: var(--alerta); font-size: 13px; line-height: 1.5;
+}
+.guia-nota svg { margin-top: 2px; }
+button.enlace {
+  border: 0; background: none; padding: 0; font: inherit; font-size: 13.5px; font-weight: 500;
+  color: var(--acento); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; justify-self: start;
+}
+@media (max-width: 1120px) { .guia-pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .guia { padding: 16px; }
+  .guia-cabeza { flex-wrap: wrap; }
+  .guia-cabeza .boton { order: 3; }
+  .guia-pasos { grid-template-columns: 1fr; }
+}

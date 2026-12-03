@@ -5,7 +5,7 @@ Creado por Johan Serø.
 
 | Sección | Qué hace |
 |---|---|
-| **Renombrar** | Cambia muchos nombres a la vez. «Sugerir nombre» lee el nombre dentro de cada PDF (texto, OCR en español y letras convertidas a contornos en Illustrator). Descarga un ZIP con los archivos renombrados. |
+| **Renombrar** | Cambia muchos nombres a la vez. «Detectar nombres» lee el nombre de la persona dentro de cada diploma, certificado o constancia (texto, OCR en español y letras convertidas a contornos en Illustrator). Descarga un ZIP con los archivos renombrados. |
 | **Unir** | Une PDF e imágenes (JPG, PNG, WebP, HEIC, TIF, GIF…) en un solo PDF, con compresión opcional. |
 | **Comprimir** | Reduce el peso de los PDF: quita datos ocultos (p. ej. la copia del .ai que deja Illustrator) y, en Media/Alta, recomprime las imágenes. |
 | **Convertir** | Imágenes entre JPG, PNG, WebP y AVIF (lee también HEIC de iPhone, TIF, GIF, BMP y SVG), con calidad y tamaño máximo. |

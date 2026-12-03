@@ -1,4 +1,4 @@
-// Lectura de documentos para «Sugerir nombre»: texto del PDF → OCR (Tesseract, español).
+// Lectura de documentos para «Detectar nombres»: texto del PDF → OCR (Tesseract, español).
 // Port de Nombres.cs / Pdf.cs (Layout) de ENOCH de escritorio.
 import * as pdfjs from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
