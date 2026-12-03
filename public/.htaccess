@@ -6,6 +6,11 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# La carpeta vive dentro de johansero.com: si alguien entra por johansero.com/enoch, se lo lleva al subdominio
+RewriteCond %{HTTP_HOST} !^enoch.johansero.com$ [NC]
+RewriteCond %{HTTP_HOST} !^localhost [NC]
+RewriteRule ^(.*)$ https://enoch.johansero.com/$1 [L,R=301]
+
 # Tipos de archivo que usa la app (motores WebAssembly del OCR y de los PDF)
 AddType application/wasm .wasm
 AddType text/javascript .mjs
