@@ -1,12 +1,16 @@
 import "./estilos.css";
 import "./intro.css";
 import { $, $$, ICONOS } from "./util.js";
-import { iconoEnoch, intro } from "./marca.js";
+import { iconoEnoch } from "./marca.js";
+import { montarInicio, animarInicio } from "./inicio.js";
 import { montar as montarRenombrar } from "./renombrar.js";
 import { montarUnir, montarComprimir, montarConvertir } from "./paginas.js";
 
-const SECCIONES = { renombrar: montarRenombrar, unir: montarUnir, comprimir: montarComprimir, convertir: montarConvertir };
-const TITULOS = { renombrar: "Renombrar", unir: "Unir PDF", comprimir: "Comprimir PDF", convertir: "Convertir imágenes" };
+const SECCIONES = { inicio: montarInicio, renombrar: montarRenombrar, unir: montarUnir, comprimir: montarComprimir, convertir: montarConvertir };
+const TITULOS = {
+  inicio: "Renombra, une, comprime y convierte archivos",
+  renombrar: "Renombrar", unir: "Unir PDF", comprimir: "Comprimir PDF", convertir: "Convertir imágenes",
+};
 
 $$("[data-icono]").forEach((n) => (n.innerHTML = iconoEnoch()));
 
@@ -25,11 +29,11 @@ botonTema.addEventListener("click", () => {
 });
 pintarTema();
 
-// ------------------------------------------------ navegación por secciones (#renombrar, #unir…)
+// ------------------------------------------------ navegación: inicio (sin #) y módulos (#renombrar, #unir…)
 const app = $("#app");
 const montadas = {};
 function mostrar() {
-  const id = location.hash.slice(1) in SECCIONES ? location.hash.slice(1) : "renombrar";
+  const id = location.hash.slice(1) in SECCIONES ? location.hash.slice(1) : "inicio";
   if (!montadas[id]) {
     const caja = document.createElement("div");
     caja.className = "contenedor-seccion";
@@ -42,14 +46,17 @@ function mostrar() {
     c.hidden = k !== id;
     c.style.display = k === id ? "contents" : "none";
   }
-  const sec = $(".seccion", montadas[id]);
-  sec.classList.remove("seccion-nueva");
-  void sec.offsetWidth;
-  sec.classList.add("seccion-nueva");
+  document.documentElement.classList.toggle("en-inicio", id === "inicio");
+  if (id === "inicio") animarInicio(montadas[id]);
+  else {
+    const sec = $(".seccion", montadas[id]);
+    sec.classList.remove("seccion-nueva");
+    void sec.offsetWidth;
+    sec.classList.add("seccion-nueva");
+  }
   $$(".pestanas a").forEach((a) => (a.dataset.seccion === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   document.title = `ENOCH · ${TITULOS[id]}`;
+  scrollTo(0, 0);
 }
 addEventListener("hashchange", mostrar);
 mostrar();
-
-intro();

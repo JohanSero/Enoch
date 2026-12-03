@@ -19,13 +19,13 @@
   <script>
     // Tema guardado antes de pintar (evita el destello)
     try { var t = localStorage.getItem("enoch-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-    // La animación de inicio se ve una vez por sesión: se oculta la interfaz desde antes de pintar
-    try { if (sessionStorage.getItem("enoch-intro") !== "1" && !/[?&]intro=0/.test(location.search)) document.documentElement.classList.add("con-intro"); } catch (e) {}
+    // En el inicio la cabecera se oculta desde antes de pintar
+    if (!/^#(renombrar|unir|comprimir|convertir)$/.test(location.hash)) document.documentElement.classList.add("en-inicio");
   </script>
 </head>
 <body>
   <header class="cabecera">
-    <a class="logo" href="#renombrar" aria-label="ENOCH, inicio">
+    <a class="logo" href="#inicio" aria-label="ENOCH, inicio">
       <span class="logo-icono" data-icono></span>
       <span class="logo-textos">
         <span class="logo-nombre">ENOCH</span>
@@ -33,6 +33,7 @@
       </span>
     </a>
     <nav class="pestanas" aria-label="Secciones">
+      <a href="#inicio" class="pestana-inicio" aria-label="Inicio" title="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.8V19h4.2v-5h2.6v5h4.2V9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a href="#renombrar" data-seccion="renombrar">Renombrar</a>
       <a href="#unir" data-seccion="unir">Unir</a>
       <a href="#comprimir" data-seccion="comprimir">Comprimir</a>

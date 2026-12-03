@@ -404,3 +404,14 @@ html.entrada body > footer { animation: entra .8s var(--curva) .3s both; }
 .linea-dibujada { width: 100%; height: auto; max-height: 120px; display: block; }
 .linea-dibujada path { fill: var(--tinta); }
 .linea-dibujada path.desconocida { fill: var(--acento); }
+
+/* ------------------------------------------------ botón «Inicio» en las pestañas */
+.pestanas a.pestana-inicio { display: grid; place-items: center; padding: 8px 12px; flex: none; }
+.pestanas a.pestana-inicio svg { width: 18px; height: 18px; }
+@media (max-width: 760px) { .pestanas a.pestana-inicio { padding: 8px 10px; } }
+/* Pantallas medianas (tablet): las pestañas pasan a su propia fila para que el botón de tema no se caiga */
+@media (max-width: 1120px) {
+  .pestanas { order: 3; width: 100%; }
+  .pestanas a { flex: 1; text-align: center; }
+  html.en-inicio .cabecera .pestanas { display: none; }
+}
