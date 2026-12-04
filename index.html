@@ -16,12 +16,7 @@
   <link rel="apple-touch-icon" href="icono-180.png">
   <link rel="preload" href="fuentes/Poppins-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fuentes/Poppins-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-  <script>
-    // Tema guardado antes de pintar (evita el destello)
-    try { var t = localStorage.getItem("enoch-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-    // En el inicio la cabecera se oculta desde antes de pintar
-    if (!/^#(renombrar|unir|comprimir|convertir|dividir|editar|proteger|markdown)$/.test(location.hash)) document.documentElement.classList.add("en-inicio");
-  </script>
+  <script src="/arranque.js"></script>
 </head>
 <body>
   <header class="cabecera">
