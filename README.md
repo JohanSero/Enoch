@@ -11,6 +11,7 @@ Creado por Johan Serø.
 | **Convertir** | Imágenes entre JPG, PNG, WebP y AVIF (lee también HEIC de iPhone, TIF, GIF, BMP y SVG), con calidad y tamaño máximo. |
 | **Dividir** | Separa un PDF: cada página aparte, cada N páginas, por rangos («1-3, 5, 8-») o extrayendo las páginas marcadas en las miniaturas. |
 | **Editar** | Organiza páginas (girar, duplicar, borrar, reordenar) y escribe, firma, pone fecha e imágenes, tapa o resalta sobre ellas. «Cambiar texto» (experimental) tapa una línea con el color del fondo y escribe encima con una letra parecida. Opción para borrar de verdad lo tapado (la página se vuelve imagen). |
+| **Firmar** | La firma de Editar, pero directa: al subir el PDF pide la firma (dibujada o desde una foto, con fondo transparente) y permite repetirla en todas las páginas. Es una firma visual, no una firma digital certificada. |
 | **Proteger** | Pone contraseña (AES-256) y limita imprimir, copiar o modificar, o quita la protección de un PDF cuya contraseña se conoce (qpdf en WebAssembly). No adivina contraseñas. |
 | **PDF a Markdown** | Extrae el texto con títulos, listas, párrafos y negritas; quita encabezados y números de página repetidos; usa OCR en páginas escaneadas. |
 

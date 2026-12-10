@@ -28,7 +28,7 @@ html.en-inicio .cabecera { border-bottom-color: transparent; }
 
 .inicio-modulos {
   width: 100%; display: grid; gap: 16px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .modulo {
   position: relative; display: grid; align-content: start; justify-items: start; gap: 8px; text-align: left;

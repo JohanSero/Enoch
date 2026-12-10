@@ -72,7 +72,9 @@ function textoSeguro(texto, fuente) {
 }
 
 // ================================================ sección
-export function montarEditar(contenedor) {
+// Con { firmar: true } es la sección «Firmar»: el mismo editor, pero directo a la página y a la firma,
+// sin organizar páginas ni tapar.
+export function montarEditar(contenedor, { firmar = false } = {}) {
   let doc = null;        // { archivo, bytes, pdf, n, miniaturas: Map }
   let paginas = [];      // [{ id, origen, giro, objetos: [] }]
   let actual = -1;       // página abierta en el editor (-1 = vista de páginas)
@@ -84,18 +86,21 @@ export function montarEditar(contenedor) {
 
   const raiz = el(`<section class="seccion editar">
     <div class="seccion-cabeza">
-      <div><h1>Editar PDF</h1><p>Organiza las páginas o escribe, firma, tapa y resalta sobre ellas.</p></div>
+      <div>${firmar
+        ? "<h1>Firmar PDF</h1><p>Dibuja o sube tu firma y ponla donde va. También puedes agregar la fecha y tu nombre.</p>"
+        : "<h1>Editar PDF</h1><p>Organiza las páginas o escribe, firma, tapa y resalta sobre ellas.</p>"}</div>
       <div class="acciones">
         <label class="boton">${ICONOS.mas} Elegir PDF<input type="file" accept=".pdf,application/pdf" hidden data-agregar></label>
         <button class="boton fantasma" data-limpiar>Quitar</button>
       </div>
     </div>
+    ${firmar ? `<p class="aviso-solo info">${ICONOS.alerta}<span><b>Es una firma visual</b> (tu firma como imagen sobre el documento), como cuando firmas en papel y escaneas. No es una firma digital certificada: si un trámite pide «firma digital» o «firma electrónica certificada», necesitas un certificado de una entidad autorizada.</span></p>` : ""}
     <div class="tarjeta caja" data-caja></div>
     <div class="tarjeta barra-final">
       <div class="estado"><strong data-resumen></strong><span data-pista></span></div>
       <label class="borrar-verdad" data-verdad hidden><input type="checkbox"> Borrar de verdad lo tapado <small>(esas páginas se vuelven imagen)</small></label>
       <div class="progreso" data-progreso hidden><div></div></div>
-      <button class="boton primario" data-primario>${ICONOS.descarga} Descargar PDF editado</button>
+      <button class="boton primario" data-primario>${ICONOS.descarga} ${firmar ? "Descargar PDF firmado" : "Descargar PDF editado"}</button>
     </div>
   </section>`);
   contenedor.append(raiz);
@@ -104,14 +109,14 @@ export function montarEditar(contenedor) {
   // ------------------------------------------------ abrir / cerrar
   function vacio() {
     caja.innerHTML = "";
-    caja.append(zonaSoltar({ titulo: "Arrastra aquí el PDF que quieres editar", tipos: "UN ARCHIVO .PDF", accept: ".pdf,application/pdf", alRecibir: (a) => abrir(a) }));
+    caja.append(zonaSoltar({ titulo: `Arrastra aquí el PDF que quieres ${firmar ? "firmar" : "editar"}`, tipos: "UN ARCHIVO .PDF", accept: ".pdf,application/pdf", alRecibir: (a) => abrir(a) }));
     resumen();
   }
 
   async function abrir(archivos) {
     const archivo = archivos.find((a) => extension(a.name) === "pdf");
     if (!archivo) return aviso("Elige un archivo PDF.", "mal");
-    if (archivos.length > 1) aviso("Editar funciona con un PDF a la vez: tomé el primero. Para juntar varios usa «Unir».");
+    if (archivos.length > 1) aviso(`${firmar ? "Firmar" : "Editar"} funciona con un PDF a la vez: tomé el primero. Para juntar varios usa «Unir».`);
     if (doc && cambios() && !(await dialogo({ titulo: "Cambiar de PDF", texto: "Tienes cambios sin descargar en el PDF actual. ¿Los descarto?", botones: [{ texto: "Cancelar", valor: false, tipo: "fantasma" }, { texto: "Descartar", valor: true, tipo: "primario" }] }))) return;
     cerrar();
     const bytes = new Uint8Array(await archivo.arrayBuffer());
@@ -122,14 +127,17 @@ export function montarEditar(contenedor) {
     paginas = Array.from({ length: doc.n }, (_, i) => ({ id: sigId++, origen: i, giro: 0, objetos: [] }));
     actual = -1;
     guardado = huella();
-    pintarPaginas();
+    if (!firmar) return pintarPaginas();
+    // Firmar: directo a la primera página y a dibujar la firma
+    await abrirEditor(0);
+    ponerFirma();
   }
 
   function cerrar() {
     if (!doc) return;
     doc.obs?.disconnect();
     for (const u of doc.miniaturas.values()) URL.revokeObjectURL(u);
-    for (const p of paginas) for (const o of p.objetos) if (o.url) URL.revokeObjectURL(o.url);
+    for (const u of new Set(paginas.flatMap((p) => p.objetos.map((o) => o.url)).filter(Boolean))) URL.revokeObjectURL(u);
     doc.pdf.cerrar();
     doc = null;
     paginas = [];
@@ -157,9 +165,11 @@ export function montarEditar(contenedor) {
     if (elementos) partesR.push(`${elementos} elemento${elementos === 1 ? "" : "s"} agregado${elementos === 1 ? "" : "s"}`);
     if (girados) partesR.push(`${girados} girada${girados === 1 ? "" : "s"}`);
     $("[data-resumen]", raiz).textContent = partesR.join(" · ");
-    $("[data-pista]", raiz).textContent = actual < 0
-      ? "Haz clic en una página para escribir, firmar o tapar. Arrastra las páginas para cambiar el orden."
-      : "Tu PDF original no se modifica: se descarga una copia «(editado)».";
+    $("[data-pista]", raiz).textContent = firmar
+      ? (actual < 0 ? "Haz clic en la página que vas a firmar." : "Tu PDF original no se modifica: se descarga una copia «(firmado)».")
+      : actual < 0
+        ? "Haz clic en una página para escribir, firmar o tapar. Arrastra las páginas para cambiar el orden."
+        : "Tu PDF original no se modifica: se descarga una copia «(editado)».";
     boton.disabled = !paginas.length || trabajando;
   }
 
@@ -169,13 +179,13 @@ export function montarEditar(contenedor) {
     est = null;
     sel = null;
     doc.obs?.disconnect();
-    caja.innerHTML = `<div class="doc-cabeza"><strong>${esc(doc.archivo.name)}</strong><span class="mono">${paginas.length} PÁGINA${paginas.length === 1 ? "" : "S"} · CLIC PARA EDITAR · ARRASTRA PARA ORDENAR</span></div>
+    caja.innerHTML = `<div class="doc-cabeza"><strong>${esc(doc.archivo.name)}</strong><span class="mono">${paginas.length} PÁGINA${paginas.length === 1 ? "" : "S"} · ${firmar ? "CLIC EN LA PÁGINA QUE VAS A FIRMAR" : "CLIC PARA EDITAR · ARRASTRA PARA ORDENAR"}</span></div>
       <div class="hojas organizar">${paginas.map((p, i) => {
         const n = p.objetos.filter((o) => !o.vinculo).length;
-        return `<div class="hoja" draggable="true" data-i="${i}">
-          <button type="button" class="hoja-mini" data-accion="editar" title="Editar esta página"><span class="giro" style="transform:rotate(${p.giro}deg)">${doc.miniaturas.has(p.origen) ? `<img src="${doc.miniaturas.get(p.origen)}" alt="">` : ""}</span>${n ? `<span class="hoja-marca">✎ ${n}</span>` : ""}</button>
+        return `<div class="hoja" draggable="${!firmar}" data-i="${i}">
+          <button type="button" class="hoja-mini" data-accion="editar" title="${firmar ? "Firmar" : "Editar"} esta página"><span class="giro" style="transform:rotate(${p.giro}deg)">${doc.miniaturas.has(p.origen) ? `<img src="${doc.miniaturas.get(p.origen)}" alt="">` : ""}</span>${n ? `<span class="hoja-marca">✎ ${n}</span>` : ""}</button>
           <span class="hoja-num">${i + 1}${p.origen !== i ? `<small> (era ${p.origen + 1})</small>` : ""}</span>
-          <span class="hoja-acciones">
+          <span class="hoja-acciones" ${firmar ? "hidden" : ""}>
             <button type="button" data-accion="izq" title="Girar a la izquierda">${IC.izq}</button>
             <button type="button" data-accion="der" title="Girar a la derecha">${IC.der}</button>
             <button type="button" data-accion="duplicar" title="Duplicar">${IC.duplicar}</button>
@@ -278,7 +288,9 @@ export function montarEditar(contenedor) {
       <div class="editor-barra">
         <button type="button" class="boton chico" data-volver aria-label="Todas las páginas">${IC.volver}<span>Todas las páginas</span></button>
         <div class="herramientas" role="toolbar" aria-label="Herramientas">
-          ${[["mover", "Mover"], ["texto", "Texto"], ["firma", "Firma"], ["imagen", "Imagen"], ["fecha", "Fecha"], ["tapar", "Tapar"], ["resaltar", "Resaltar"], ["editar", "Cambiar texto"]]
+          ${(firmar
+            ? [["mover", "Mover"], ["firma", "Firma"], ["fecha", "Fecha"], ["texto", "Texto"], ["imagen", "Sello"]]
+            : [["mover", "Mover"], ["texto", "Texto"], ["firma", "Firma"], ["imagen", "Imagen"], ["fecha", "Fecha"], ["tapar", "Tapar"], ["resaltar", "Resaltar"], ["editar", "Cambiar texto"]])
             .map(([id, t]) => `<button type="button" data-herr="${id}" title="${t}">${IC[id]}<span>${t}</span></button>`).join("")}
         </div>
         <div class="paginador"><button type="button" class="boton chico" data-ant aria-label="Página anterior">${IC.antes}</button><span data-num></span><button type="button" class="boton chico" data-sig aria-label="Página siguiente">${IC.despues}</button></div>
@@ -396,7 +408,8 @@ export function montarEditar(contenedor) {
     const o = buscar(id);
     if (!o) return;
     paginas[actual].objetos = objetos().filter((x) => x.id !== id && x.vinculo !== id);
-    if (o.url) URL.revokeObjectURL(o.url);
+    // Las copias (Duplicar página, Repetir) comparten la imagen: se libera solo cuando ya nadie la usa
+    if (o.url && !paginas.some((p) => p.objetos.some((x) => x.url === o.url))) URL.revokeObjectURL(o.url);
     if (sel === id) sel = null;
     pintarObjetos();
     pintarProps();
@@ -454,7 +467,9 @@ export function montarEditar(contenedor) {
     if (!caja2) return;
     const o = sel && buscar(sel);
     const pistas = {
-      mover: "Haz clic en un elemento para moverlo o cambiarlo. Doble clic en un texto para escribir.",
+      mover: firmar
+        ? "Arrastra la firma a su lugar; la esquina azul cambia el tamaño. ¿Otra firma? Usa «Firma»."
+        : "Haz clic en un elemento para moverlo o cambiarlo. Doble clic en un texto para escribir.",
       texto: "Haz clic en la página donde quieres escribir.",
       tapar: "Arrastra sobre la página para tapar una zona con un recuadro.",
       resaltar: "Arrastra sobre la página para resaltar una zona.",
@@ -470,6 +485,9 @@ export function montarEditar(contenedor) {
         <button type="button" class="boton chico" data-prop="escribir">Escribir</button>`;
     } else if (o.tipo === "tapar" || o.tipo === "resaltar") {
       html += `<span class="muestras">${[...new Set([o.color, ...COLORES[o.tipo]])].map((c) => `<button type="button" data-color="${c}" class="${c === o.color ? "activo" : ""}" style="--c:${c}" aria-label="Color ${c}"></button>`).join("")}</span>`;
+    }
+    if (paginas.length > 1 && !objetos().some((x) => x.vinculo === o.id)) {
+      html += `<button type="button" class="boton chico" data-prop="repetir" title="Pone una copia en el mismo lugar de cada página">${IC.duplicar} Repetir en todas las páginas</button>`;
     }
     html += `<button type="button" class="boton chico peligro" data-prop="quitar">${IC.borrar} Eliminar</button>`;
     caja2.innerHTML = html;
@@ -502,7 +520,24 @@ export function montarEditar(contenedor) {
     if (t.dataset.prop === "negrita") { o.negrita = !o.negrita; pintarObjetos(); pintarProps(); }
     if (t.dataset.prop === "quitar") quitar(o.id);
     if (t.dataset.prop === "escribir") editarTexto(o.id);
+    if (t.dataset.prop === "repetir") repetir(o);
   });
+
+  // Copia el elemento en el mismo lugar (proporcional al tamaño de cada hoja) de las demás páginas
+  async function repetir(o) {
+    const [sx0, sy0, sx1, sy1] = est.pag.view;
+    const cx = (o.x0 + o.x1) / 2, cy = (o.y0 + o.y1) / 2, w = o.x1 - o.x0, h = o.y1 - o.y0;
+    let n = 0;
+    for (let i = 0; i < paginas.length; i++) {
+      if (i === actual) continue;
+      const [tx0, ty0, tx1, ty1] = (await doc.pdf.getPage(paginas[i].origen + 1)).view;
+      const nx = tx0 + ((cx - sx0) / (sx1 - sx0)) * (tx1 - tx0), ny = ty0 + ((cy - sy0) / (sy1 - sy0)) * (ty1 - ty0);
+      paginas[i].objetos.push({ ...o, id: sigId++, x0: nx - w / 2, x1: nx + w / 2, y0: ny - h / 2, y1: ny + h / 2 });
+      n++;
+    }
+    resumen();
+    aviso(`Listo: se puso en ${n} página${n === 1 ? "" : "s"} más. Revísalas con las flechas de arriba.`);
+  }
 
   async function elegirHerr(h) {
     if (h === "firma") return ponerFirma();
@@ -741,7 +776,7 @@ export function montarEditar(contenedor) {
     const deVerdad = $("[data-verdad] input", raiz).checked && !$("[data-verdad]", raiz).hidden;
     try {
       const blob = await guardar(deVerdad);
-      const nombre = `${partes(doc.archivo.name).base} (editado).pdf`;
+      const nombre = `${partes(doc.archivo.name).base} (${firmar ? "firmado" : "editado"}).pdf`;
       descargar(blob, nombre);
       guardado = huella();
       aviso(`Se descargó «${nombre}».`);
@@ -810,9 +845,10 @@ export function montarEditar(contenedor) {
             ...(o0.tipo === "resaltar" ? { opacity: 0.45, blendMode: BlendMode.Multiply } : {}),
           });
         } else if (o0.tipo === "imagen") {
-          if (!imagenes.has(o0.id)) imagenes.set(o0.id, o0.formato === "png" ? await salida.embedPng(o0.bytes) : await salida.embedJpg(o0.bytes));
+          // Una imagen repetida en muchas páginas se incrusta una sola vez
+          if (!imagenes.has(o0.bytes)) imagenes.set(o0.bytes, o0.formato === "png" ? await salida.embedPng(o0.bytes) : await salida.embedJpg(o0.bytes));
           const an = ancla(o, a);
-          hoja.drawImage(imagenes.get(o0.id), { x: an.x, y: an.y, width: an.w, height: an.h, rotate: degrees(a) });
+          hoja.drawImage(imagenes.get(o0.bytes), { x: an.x, y: an.y, width: an.w, height: an.h, rotate: degrees(a) });
         } else if (o0.tipo === "texto" && o0.texto.trim()) {
           const f = await fuente(o0.fuente, o0.negrita);
           const an = ancla(o, a);

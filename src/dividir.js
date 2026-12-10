@@ -143,7 +143,12 @@ export function montarDividir(contenedor) {
     doc = { archivo, bytes, paginas: pdf.numPages, pdf };
     marcadas = new Set();
     $("#extraer", raiz).value = "";
-    if (!$("#rangos", raiz).value) $("#rangos", raiz).value = doc.paginas > 1 ? `1-${Math.ceil(doc.paginas / 2)}, ${Math.ceil(doc.paginas / 2) + 1}-${doc.paginas}`.replace(/^1-1, /, "1, ") : "1";
+    if (!$("#rangos", raiz).value) {
+      // Propuesta: el PDF partido por la mitad («1-2, 3», «1-5, 6-10»…)
+      const rango = (a, b) => (a === b ? `${a}` : `${a}-${b}`);
+      const mitad = Math.ceil(doc.paginas / 2);
+      $("#rangos", raiz).value = doc.paginas > 1 ? `${rango(1, mitad)}, ${rango(mitad + 1, doc.paginas)}` : "1";
+    }
     caja.innerHTML = `<div class="doc-cabeza"><strong>${esc(archivo.name)}</strong><span class="mono">${doc.paginas} PÁGINA${doc.paginas === 1 ? "" : "S"}</span></div>
       <div class="hojas">${Array.from({ length: doc.paginas }, (_, i) => `<button type="button" class="hoja" data-pagina="${i + 1}"><span class="hoja-mini"></span><span class="hoja-num">${i + 1}</span><span class="hoja-archivo"></span></button>`).join("")}</div>`;
     actualizar();

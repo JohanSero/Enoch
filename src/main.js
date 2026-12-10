@@ -12,11 +12,11 @@ import { montarProteger } from "./proteger.js";
 import { montarMarkdown } from "./markdown.js";
 
 const SECCIONES = { inicio: montarInicio, renombrar: montarRenombrar, unir: montarUnir, comprimir: montarComprimir, convertir: montarConvertir,
-  dividir: montarDividir, editar: montarEditar, proteger: montarProteger, markdown: montarMarkdown };
+  dividir: montarDividir, editar: montarEditar, firmar: (c) => montarEditar(c, { firmar: true }), proteger: montarProteger, markdown: montarMarkdown };
 const TITULOS = {
   inicio: "Renombra, une, comprime y convierte archivos",
   renombrar: "Renombrar", unir: "Unir PDF", comprimir: "Comprimir PDF", convertir: "Convertir imágenes",
-  dividir: "Dividir PDF", editar: "Editar PDF", proteger: "Bloquear o desbloquear PDF", markdown: "PDF a Markdown",
+  dividir: "Dividir PDF", editar: "Editar PDF", firmar: "Firmar PDF", proteger: "Bloquear o desbloquear PDF", markdown: "PDF a Markdown",
 };
 
 $$("[data-icono]").forEach((n) => (n.innerHTML = iconoEnoch()));

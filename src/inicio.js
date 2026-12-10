@@ -33,7 +33,12 @@ export const MODULOS = [
   },
   {
     id: "editar", titulo: "Editar",
-    texto: "Gira, ordena y borra páginas. Escribe, firma, pon la fecha, tapa o resalta encima del PDF.",
+    texto: "Gira, ordena y borra páginas. Escribe, pon la fecha, tapa o resalta encima del PDF.",
+    icono: trazo("M14 3H6v18h6M14 3v5h5v3M14 3l5 5M13 21l1-3 6-6 2 2-6 6-3 1Z"),
+  },
+  {
+    id: "firmar", titulo: "Firmar",
+    texto: "Dibuja tu firma con el mouse o el dedo (o sube una foto) y ponla en tu PDF.",
     icono: trazo("M3 17c3-1 4-9 7-9 2 0-1 8 1 8s2-4 4-4 1 3 3 3 2-1 3-1M3 21h18"),
   },
   {
